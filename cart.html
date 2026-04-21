@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Cart | Coffee Corner</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="script.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Coffee Corner</div>
+        <ul class="nav-links">
+            <li><a href="index.html" >Home</a></li>
+            <li><a href="menu.html">Menu</a></li>
+            <li><a href="cart.html" class="active"><i class="fas fa-shopping-cart"></i> Cart</a></li>
+            <li><a href="signup.html">Sign Up</a></li>
+            <li><a href="profile.html"><i class="fas fa-user"></i> Profile</a></li>
+        </ul>
+    </nav>
+
+    <section class="cart-section">
+        <div class="cart-container">
+            <h2>Your Order Summary</h2>
+            <div id="cart-items-list">
+                </div>
+            
+            <div class="cart-total-box">
+                <div class="total-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">₹0</span>
+                </div>
+                <div class="total-row">
+                    <span>GST (5%):</span>
+                    <span id="tax">₹0</span>
+                </div>
+                <div class="total-row grand-total">
+                    <span>Grand Total:</span>
+                    <span id="grand-total">₹0</span>
+                </div>
+                <button class="btn-checkout" onclick="placeOrder()">Place Order</button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+       function displayCart() {
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const container = document.getElementById('cart-items-list');
+    
+    // Initialize totals to zero immediately
+    let subtotal = 0;
+
+    if (cart.length === 0) {
+        container.innerHTML = "<p style='text-align:center; padding:20px;'>Your cart is empty. Go grab some chai!</p>";
+        // Force reset UI totals
+        updateUI(0, 0, 0);
+        return;
+    }
+
+    container.innerHTML = cart.map((item, index) => {
+        const itemTotal = item.price * (item.quantity || 1);
+        subtotal += itemTotal;
+        return `
+            <div class="cart-item">
+                <div class="item-info">
+                    <h4>${item.name}</h4>
+                    <p>₹${item.price} x ${item.quantity || 1}</p>
+                </div>
+                <div class="quantity-controls">
+                    <button onclick="changeQuantity(${index}, -1)">-</button>
+                    <span>${item.quantity || 1}</span>
+                    <button onclick="changeQuantity(${index}, 1)">+</button>
+                </div>
+                <button class="remove-btn" onclick="removeItem(${index})"><i class="fas fa-trash"></i></button>
+            </div>
+        `;
+    }).join('');
+
+    const tax = subtotal * 0.05;
+    updateUI(subtotal, tax, subtotal + tax);
+}
+
+// Helper function to update the screen totals
+function updateUI(sub, tax, grand) {
+    document.getElementById('subtotal').innerText = `₹${sub.toFixed(2)}`;
+    document.getElementById('tax').innerText = `₹${tax.toFixed(2)}`;
+    document.getElementById('grand-total').innerText = `₹${grand.toFixed(2)}`;
+}
+
+function changeQuantity(index, delta) {
+    let cart = JSON.parse(localStorage.getItem('cart'));
+    
+    // Ensure quantity property exists
+    if (!cart[index].quantity) cart[index].quantity = 1;
+    
+    cart[index].quantity += delta;
+
+    // Remove item if quantity drops to zero
+    if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+    }
+
+    localStorage.setItem('cart', JSON.stringify(cart));
+    displayCart();
+    
+    // Update navbar count
+    const totalItems = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+    document.getElementById('cart-count').innerText = totalItems;
+}
+
+        function removeItem(index) {
+            let cart = JSON.parse(localStorage.getItem('cart'));
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            displayCart();
+        }
+
+        // Replace your existing placeOrder function in cart.html
+async function placeOrder() {
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    
+    // Ensure cart is not empty before proceeding
+    if (cart.length === 0) {
+        alert("Your cart is empty. Go grab some chai!");
+        return;
+    }
+
+    // Capture the grand total from the UI and convert it to a clean number
+    const grandTotalText = document.getElementById('grand-total').innerText;
+    const amount = Math.round(parseFloat(grandTotalText.replace(/[₹,]/g, '')) * 100); // Razorpay requires paise
+
+    try {
+        const response = await fetch('http://localhost:3000/create-razorpay-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount: amount })
+        });
+
+        if (!response.ok) throw new Error("Failed to create order on server");
+
+        const order = await response.json();
+
+        const options = {
+            "key": "rzp_test_rIefpJcS4HxhXA", 
+            "amount": order.amount,
+            "currency": "INR",
+            "name": "Coffee Corner",
+            "order_id": order.id,
+            "handler": function (response) {
+                saveOrderToDB(response.razorpay_payment_id);
+            }
+        };
+        const rzp = new Razorpay(options);
+        rzp.open();
+    } catch (error) {
+        console.error("Payment initiation failed:", error);
+    }
+}
+
+async function saveOrderToDB(paymentId) {
+    const cart = JSON.parse(localStorage.getItem('cart'));
+    
+    // Calculate final grand total directly to ensure accuracy
+    const subtotal = cart.reduce((sum, item) => sum + (item.price * (item.quantity || 1)), 0);
+    const grandTotal = `₹${(subtotal * 1.05).toFixed(2)}`;
+
+    const orderData = {
+        customer: localStorage.getItem('customerName') || "Guest",
+        items: cart.map(i => `${i.name} (x${i.quantity || 1})`).join(", "),
+        total: grandTotal,
+        paymentId: paymentId,
+        status: "Order Placed"
+    };
+
+    try {
+        const response = await fetch('http://localhost:3000/place-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(orderData)
+        });
+
+        const result = await response.json();
+
+        if (result.orderId) {
+            // CRITICAL: Save the ID for the tracking page
+            localStorage.setItem('lastOrderId', result.orderId);
+            
+            // Clear the cart so it doesn't show old items
+            localStorage.removeItem('cart');
+            
+            // Redirect to the scratch-built tracking page
+            window.location.href = 'track-order.html';
+        } else {
+            alert("Payment recorded, but failed to generate order tracking ID.");
+        }
+    } catch (error) {
+        console.error("Finalization error:", error);
+        alert("Server connection failed. Please contact support with your Payment ID: " + paymentId);
+    }
+}
+        window.onload = displayCart;
+    </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Menu | Coffee Corner</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+     <nav class="navbar">
+        <div class="logo">Coffee Corner</div>
+        <ul class="nav-links">
+            <li><a href="index.html" >Home</a></li>
+            <li><a href="menu.html" class="active">Menu</a></li>
+            <li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a></li>
+            <li><a href="signup.html">Sign Up</a></li>
+            <li><a href="profile.html"><i class="fas fa-user"></i> Profile</a></li>
+        </ul>
+    </nav>
+
+    <header class="menu-header">
+        <h1>OUR MENU</h1>
+        <p>Authentic Indian Flavors</p>
+    </header>
+
+    <div class="filter-container">
+        <button class="filter-btn active" id="btn-all" onclick="setDietFilter('all')">All</button>
+        <button class="filter-btn" id="btn-veg" onclick="setDietFilter('Veg')"><i class="fas fa-leaf"></i> Veg Only</button>
+        <button class="filter-btn" id="btn-nonveg" onclick="setDietFilter('Non-Veg')"><i class="fas fa-drumstick-bite"></i> Non-Veg</button>
+    </div>
+
+    <section id="menu-sections-container">
+        </section>
+
+    <script>
+        let allItems = [];
+        let currentDiet = 'all';
+
+        // FIX: Function must be globally accessible for the onclick event
+    function addToCart(id, name, price) {
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const existingItemIndex = cart.findIndex(item => item.id === id);
+
+        if (existingItemIndex > -1) {
+            cart[existingItemIndex].quantity = (cart[existingItemIndex].quantity || 1) + 1;
+        } else {
+            cart.push({ id, name, price, quantity: 1 });
+        }
+        
+        localStorage.setItem('cart', JSON.stringify(cart));
+        updateCartCount();
+        alert(`${name} added to cart!`);
+    }
+
+    // FIX: Safe update for cart count to prevent 'null' errors
+    function updateCartCount() {
+        const cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const totalItems = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+        const countElement = document.getElementById('cart-count');
+        if (countElement) {
+            countElement.innerText = totalItems;
+        }
+    }
+
+        async function loadMenu() {
+    // 1. Check if the container exists before doing anything to avoid "null" errors
+    const container = document.getElementById('menu-sections-container');
+    if (!container) {
+        console.error("Error: 'menu-sections-container' not found in HTML.");
+        return; 
+    }
+
+    try {
+        // 2. Attempt to fetch data from the server
+        const response = await fetch('http://localhost:3000/menu');
+        
+        // 3. If server returns 404, it means the route is missing in server.js
+        if (!response.ok) {
+            throw new Error(`Server responded with status: ${response.status}`);
+        }
+
+        allItems = await response.json();
+        renderMenu(); // Only runs if fetch is successful
+    } catch (error) {
+        console.error("Error loading menu:", error);
+        container.innerHTML = `<p style="color:red; text-align:center;">Failed to load menu. Is your server running?</p>`;
+    }
+}
+
+        function setDietFilter(diet) {
+            currentDiet = diet;
+            // UI Update for buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            if(diet === 'all') document.getElementById('btn-all').classList.add('active');
+            if(diet === 'Veg') document.getElementById('btn-veg').classList.add('active');
+            if(diet === 'Non-Veg') document.getElementById('btn-nonveg').classList.add('active');
+            
+            renderMenu();
+        }
+
+        function renderMenu() {
+            const container = document.getElementById('menu-sections-container');
+            
+            // FIX: This check prevents the "Cannot set properties of null" error
+            if (!container) {
+                console.error("Element 'menu-sections-container' not found!");
+                return; 
+            }
+            
+            container.innerHTML = '';
+
+            let filteredItems = (currentDiet === 'all') 
+                ? allItems 
+                : allItems.filter(item => item.diet === currentDiet);
+
+            // Separate categories as per your request
+            const categories = ["Tea", "Coffee", "Snacks", "Breads", "Meals", "Beverages"];
+            
+            categories.forEach(cat => {
+                const catItems = filteredItems.filter(item => item.category === cat);
+                
+                if (catItems.length > 0) {
+                    const section = document.createElement('div');
+                    section.className = 'category-group';
+                    section.innerHTML = `
+                        <div class="category-header">
+                            <span class="line"></span>
+                            <h2 class="category-title">${cat.toUpperCase()}</h2>
+                            <span class="line"></span>
+                        </div>
+                        <div class="list-view-grid">
+                            ${catItems.map(item => `
+                                <div class="menu-card-horizontal">
+                                    <div class="card-img">
+                                        <img src="${item.image}" alt="${item.name}" onerror="this.src='https://placehold.co/150x150/582f0e/white?text=${item.name}'">
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="card-header-inner">
+                                            <h3>${item.name} <span class="diet-dot ${item.diet === 'Veg' ? 'veg' : 'non-veg'}"></span></h3>
+                                            <span class="card-price">₹${item.price}</span>
+                                        </div>
+                                        <p class="card-desc">${item.description || "Authentic flavor - must try!"}</p>
+                                        <button class="btn-add-inline" onclick="addToCart('${item._id}', '${item.name}', ${item.price})">Add to Cart +</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    container.appendChild(section);
+                }
+            });
+        }
+
+        // --- Place this inside your <script> tag in menu.html ---
+// function addToCart(id, name, price) {
+//     let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    
+//     // Check if item already exists in cart
+//     const existingItemIndex = cart.findIndex(item => item.id === id);
+
+//     if (existingItemIndex > -1) {
+//         cart[existingItemIndex].quantity = (cart[existingItemIndex].quantity || 1) + 1;
+//     } else {
+//         cart.push({ id, name, price, quantity: 1 });
+//     }
+    
+//     localStorage.setItem('cart', JSON.stringify(cart));
+    
+//     // Calculate total quantity for navbar count
+//     const totalItems = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+//     document.getElementById('cart-count').innerText = totalItems;
+    
+//     alert(`${name} added to cart!`);
+// }
+
+        window.onload = loadMenu;
+    </script>
+</body>
+</html>

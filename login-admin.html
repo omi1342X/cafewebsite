@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Access | Coffee Corner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="script.js"></script>
+</head>
+<script>
+    window.addEventListener('DOMContentLoaded', () => {
+        const adminForm = document.getElementById('adminLoginForm');
+        
+        if (adminForm) {
+            adminForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // Collect credentials
+                const email = e.target.querySelector('input[type="text"]').value; // Admin ID/Email
+                const password = e.target.querySelector('input[type="password"]').value;
+
+                try {
+                    const response = await fetch('http://localhost:3000/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email, password })
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        // LOGIC: Only allow entrance if the role is 'admin'
+                        if (result.role === 'admin') {
+                            alert("Admin Access Granted. Welcome, " + result.name);
+                            localStorage.setItem('adminName', result.name);
+                            window.location.href = 'admin-dashboard.html';
+                        } else {
+                            alert("Access Denied: You do not have Admin privileges.");
+                        }
+                    } else {
+                        alert(result.message);
+                    }
+                } catch (error) {
+                    console.error("Connection Error:", error);
+                    alert("Server is offline. Start server.js in VS Code!");
+                }
+            });
+        }
+    });
+</script>
+<body class="auth-body" style="background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('c1.jpg');">
+
+    <div class="auth-container">
+        <div class="auth-card" style="border-top: 5px solid #bc6c25;">
+            <div class="auth-header admin-header">
+                <i class="fas fa-user-shield" style="font-size: 3rem; color: #bc6c25; margin-bottom: 10px;"></i>
+                <h2>Admin Portal</h2>
+                <p>Secure Management Access</p>
+            </div>
+            
+            <form id="adminLoginForm" class="auth-form">
+                <div class="input-group">
+                    <i class="fas fa-id-badge"></i>
+                    <input type="text" placeholder="Admin Username" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-key"></i>
+                    <input type="password" placeholder="Access Key" required>
+                </div>
+                
+                <button type="submit" class="btn-auth admin-btn">Verify & Enter</button>
+            </form>
+
+            <div class="auth-footer">
+                <p><a href="index.html"><i class="fas fa-home"></i> Return to Main Site</a></p>
+                <p style="margin-top: 10px; font-size: 0.7rem; color: #999;">Authorized Personnel Only</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

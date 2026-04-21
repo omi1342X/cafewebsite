@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel | Live Orders</title>
+    <link rel="stylesheet" href="admin-dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="script.js"></script>
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>Coffee Corner</h2>
+            </div>
+            <nav>
+                <a href="admin-dashboard.html" class="active"><i class="fas fa-shopping-cart"></i> Live Orders</a>
+                <a href="admin-menu.html" ><i class="fas fa-utensils"></i> Manage Menu</a>
+                <a href="#" onclick="logout()" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header>
+                <h1>Live Order Management</h1>
+                <div id="live-indicator"><span class="dot"></span> Live</div>
+            </header>
+
+            <table class="order-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>User</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Current Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="orders-list">
+                    </tbody>
+            </table>
+        </main>
+    </div>
+
+    <script>
+        async function fetchOrders() {
+            const response = await fetch('http://localhost:3000/orders');
+            const orders = await response.json();
+            const list = document.getElementById('orders-list');
+            list.innerHTML = '';
+
+            orders.forEach(order => {
+                list.innerHTML += `
+                    <tr>
+                        <td>#${order._id.slice(-5)}</td>
+                        <td>${order.customer}</td>
+                        <td>${order.items}</td>
+                        <td>${order.total}</td>
+                        <td><span class="status-tag">${order.status}</span></td>
+                        <td>
+                            ${getStatusButton(order._id, order.status)}
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function getStatusButton(id, status) {
+            if (status === "Order Placed") return `<button onclick="update('${id}', 'Preparing')">Accept Order</button>`;
+            if (status === "Preparing") return `<button onclick="update('${id}', 'Out for Delivery')">Dispatch</button>`;
+            if (status === "Out for Delivery") return `<button onclick="update('${id}', 'Delivered')">Mark Delivered</button>`;
+            return `<span>Completed</span>`;
+        }
+
+        async function update(id, newStatus) {
+            await fetch(`http://localhost:3000/update-order-status/${id}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ status: newStatus })
+            });
+            fetchOrders(); // Refresh table
+        }
+
+        // Check for new orders every 5 seconds
+        setInterval(fetchOrders, 5000);
+        window.onload = fetchOrders;
+    </script>
+</body>
+</html>

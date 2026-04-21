@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Coffee Corner | Signup</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="script.js"></script>
+</head>
+
+<script>
+    // Using DOMContentLoaded ensures the HTML is ready before the script runs
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('signupForm');
+        
+        if (form) {
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const userData = {
+                    fullName: e.target.elements[0].value,
+                    email: e.target.elements[1].value,
+                    password: e.target.elements[2].value,
+                    role: document.querySelector('input[name="role"]:checked').value
+                };
+
+                try {
+                    const response = await fetch('http://localhost:3000/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(userData)
+                    });
+
+                    const result = await response.json();
+                    alert(result.message);
+                    if(response.ok) window.location.href = 'login-customer.html';
+                } catch (error) {
+                    console.error("Fetch error:", error);
+                    alert("Server is not running!");
+                }
+            });
+        } else {
+            console.error("Could not find the signupForm element!");
+        }
+    });
+</script>
+<body class="auth-body">
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2>Create Account</h2>
+                <p>Join Coffee Corner family</p>
+            </div>
+            
+            <form id="signupForm" class="auth-form">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" placeholder="Full Name" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" placeholder="Email Address" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" placeholder="Password" required>
+                </div>
+                
+                <div class="role-selection">
+                    <span>Register as:</span>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="role" value="customer" checked> Customer
+                        </label>
+                        <label>
+                            <input type="radio" name="role" value="admin"> Admin
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-auth">Sign Up</button>
+            </form>
+            <p class="auth-footer">Already have an account? <a href="login-customer.html">Login here</a></p>
+        </div>
+    </div>
+
+</body>
+</html>

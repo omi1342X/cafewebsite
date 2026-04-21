@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile | Coffee Corner</title>
+    <link rel="stylesheet" href="profile.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="profile-container">
+        <aside class="profile-sidebar">
+            <div class="user-info">
+                <div class="avatar"><i class="fas fa-user-circle"></i></div>
+                <h3 id="display-name">Loading...</h3>
+                <p id="display-email">User Account</p>
+            </div>
+            <nav class="profile-nav">
+                <a href="#" class="active"><i class="fas fa-shopping-bag"></i> Order History</a>
+                <a href="menu.html"><i class="fas fa-utensils"></i> Order More</a>
+                <a href="#" onclick="logout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <main class="profile-content">
+            <header>
+                <h1>Order History</h1>
+                <p>Track and view your previous delicious orders.</p>
+            </header>
+
+            <div id="order-history-list" class="history-grid">
+                <div class="loader">Fetching your orders...</div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    async function loadProfile() {
+        const userName = localStorage.getItem('customerName');
+        const userEmail = localStorage.getItem('customerEmail');
+
+        // Stop the "Guest User" issue: Redirect if not logged in
+        if (!userName) {
+           // window.location.href = 'login-customer.html';
+            return;
+        }
+
+        // Update User Details
+        document.getElementById('display-user-name').innerText = userName;
+        // If you have an email field in your profile sidebar:
+        if(document.getElementById('display-user-email')) {
+            document.getElementById('display-user-email').innerText = userEmail;
+        }
+
+        try {
+            // Fetch only orders for this customer
+            const response = await fetch(`http://localhost:3000/orders?customer=${encodeURIComponent(userName)}`);
+            
+            if (!response.ok) throw new Error("Could not fetch orders");
+
+            const orders = await response.json();
+            const listContainer = document.getElementById('history-list');
+
+            if (orders.length === 0) {
+                listContainer.innerHTML = "<p class='empty-msg'>You haven't placed any orders yet.</p>";
+                return;
+            }
+
+            // Successfully map orders to the UI
+            listContainer.innerHTML = orders.map(order => `
+                <div class="history-card">
+                    <div class="order-info">
+                        <h4>Order #${order._id.slice(-6).toUpperCase()}</h4>
+                        <p>${order.items}</p>
+                        <span>${new Date(order.date).toLocaleDateString()}</span>
+                    </div>
+                    <div class="order-meta">
+                        <span class="status-tag ${order.status.toLowerCase()}">${order.status}</span>
+                        <p class="total">${order.total}</p>
+                    </div>
+                </div>
+            `).join('');
+
+        } catch (err) {
+            console.error("Profile Error:", err);
+            document.getElementById('history-list').innerHTML = "<p>Error loading history.</p>";
+        }
+    }
+
+    function logout() {
+        localStorage.clear();
+        window.location.href = 'index.html';
+    }
+
+    window.onload = loadProfile;
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Corner | Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js"></script>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">Coffee Corner</div>
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">Home</a></li>
+            <li><a href="menu.html">Menu</a></li>
+            <li><a href="cart.html"><i class="fas fa-shopping-cart"></i> Cart</a></li>
+            <li><a href="signup.html">Sign Up</a></li>
+            <li><a href="profile.html"><i class="fas fa-user"></i> Profile</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>Coffee Corner</h1>
+            <blockquote class="hero-quote">
+                "Where every cup tells a story and every bite feels like home."
+            </blockquote>
+            <a href="menu.html" class="btn-main">Explore Menu</a>
+        </div>
+    </header>
+
+    <section class="special-today">
+    <div class="section-title">
+        <span>Chef's Choice</span>
+        <h2>Our Specialities</h2>
+    </div>
+
+    <div class="specials-grid">
+        <div class="special-item">
+            <div class="special-img">
+                <img src="images/hot-chocolate.webp" alt="Hot Chocolate">
+                <span class="tag">Bestseller</span>
+            </div>
+            <div class="special-details">
+                <h3>Hot Chocolate</h3>
+                <p>Authentic thick hot chocolate milk.</p>
+                <div class="price-action">
+                    <span class="price">₹50</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="special-item">
+            <div class="special-img">
+                <img src="images/Ichai.avif" alt="Irani Chai">
+                <span class="tag">Refresher</span>
+            </div>
+            <div class="special-details">
+                <h3>Irani Chai</h3>
+                <p>Hyderabadi style creamy, slow-boiled tea..</p>
+                <div class="price-action">
+                    <span class="price">₹50</span>
+                    
+                </div>
+            </div>
+        </div>
+
+        <div class="special-item">
+            <div class="special-img">
+                <img src="https://images.unsplash.com/photo-1534778101976-62847782c213?w=400" alt="Cappuccino">
+                <span class="tag">Must Try</span>
+            </div>
+            <div class="special-details">
+                <h3>Cappuccino</h3>
+                <p>Strong espresso with thick milk foam.</p>
+                <div class="price-action">
+                    <span class="price">₹120</span>
+                    
+                </div>
+            </div>
+        </div>
+
+        <div class="special-item">
+            <div class="special-img">
+                <img src="https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?q=80&w=400&h=300&fit=crop" alt="Special Dessert">
+                <span class="tag">Sweet</span>
+            </div>
+            <div class="special-details">
+                <h3>Chocolate Krispies</h3>
+                <p>chocolate-dipped Rice Krispies Treats on sticks.</p>
+                <div class="price-action">
+                    <span class="price">₹110</span>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="book-table" class="booking-section">
+    <div class="booking-container">
+        <div class="booking-content">
+            <div class="section-title">
+                <span>Reservations</span>
+                <h2>Book a Table</h2>
+                <p>Planning a study group or a birthday treat? Reserve your spot in advance!</p>
+            </div>
+            
+            <form id="bookingForm" class="booking-form">
+                <div class="form-row">
+                    <input type="text" placeholder="Full Name" required>
+                    <input type="email" placeholder="Email Address" required>
+                </div>
+                <div class="form-row">
+                    <input type="date" required>
+                    <select required>
+                        <option value="" disabled selected>Select Time Slot</option>
+                        <option value="morning">Morning (9 AM - 12 PM)</option>
+                        <option value="afternoon">Afternoon (12 PM - 4 PM)</option>
+                        <option value="evening">Evening (4 PM - 9 PM)</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <input type="number" placeholder="Number of People" min="1" max="10" required>
+                    <button type="submit" class="btn-book">Offline Coming Soon</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+    <footer class="footer-area">
+        <div class="footer-container">
+            <div class="footer-box about">
+                <h3>About Us</h3>
+                <p>Founded by college students, for college students. Coffee Corner brings the authentic flavors of Indian streets into a cozy cafe setting.</p>
+            </div>
+            
+            <div class="footer-box contact">
+                <h3>Contact Us</h3>
+                <p><i class="fas fa-phone"></i> +91 98765 43210</p>
+                <p><i class="fas fa-envelope"></i> hello@coffeecorner.com</p>
+                <div class="socials">
+                    <i class="fab fa-instagram"></i>
+                    <i class="fab fa-facebook"></i>
+                </div>
+            </div>
+
+            <div class="footer-box location">
+                <h3>Find Us</h3>
+                <p><i class="fas fa-map-marker-alt"></i> University Gate No. 4, College Road, Mumbai.</p>
+                <div class="map-link">
+                    <a href="#" target="_blank">View on Google Maps</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Coffee Corner | College Project</p>
+        </div>
+    </footer>
+
+</body>
+</html>
